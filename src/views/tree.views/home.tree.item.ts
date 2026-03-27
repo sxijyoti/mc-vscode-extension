@@ -17,11 +17,31 @@ export class HomeTreeItem extends vscode.TreeItem {
     return (
       this.values ??
       (this.values = [
+        this.parseWorkspaceTreeItem,
         this.deployWithRepoUrlTreeItem,
         this.inspectTreeItem,
         this.deleteDeploymentTreeItem,
       ])
     );
+  }
+
+  private get parseWorkspaceTreeItem(): vscode.TreeItem {
+    const node = new vscode.TreeItem(
+      l10n.t("Parse Workspace (PoC)"),
+      vscode.TreeItemCollapsibleState.None
+    );
+    node.contextValue = "Parse Workspace";
+    node.command = {
+      command: "metacall.parseWorkspace",
+      title: l10n.t("Parse Workspace (PoC)"),
+      arguments: [node],
+    };
+    node.iconPath = {
+      dark: vscode.Uri.file(getIconPath("dark/inspect.svg")),
+      light: vscode.Uri.file(getIconPath("light/inspect.svg")),
+    };
+    node.id = "parser-0";
+    return node;
   }
 
   private get deployWithRepoUrlTreeItem(): vscode.TreeItem {

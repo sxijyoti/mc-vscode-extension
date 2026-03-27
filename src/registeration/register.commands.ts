@@ -9,6 +9,8 @@ import {
   isValidProjectName,
 } from "../utils/utilities";
 import { OpenUrlTreeItem } from "../views/tree.views/OpenUrlTreeItem";
+import { parseCurrentWorkspace } from "../services/polygot.parser.service";
+import { getParserSymbols } from "../services/parser.intellisense.service";
 
 export const registerCommands = (context: vscode.ExtensionContext) => {
 
@@ -221,6 +223,77 @@ export const registerCommands = (context: vscode.ExtensionContext) => {
     }
   );
 
+  const parseWorkspaceCommand = vscode.commands.registerCommand(
+    "metacall.parseWorkspace",
+    async () => {
+      try {
+        await vscode.window.withProgress(
+          {
+            location: vscode.ProgressLocation.Notification,
+            title: "Parsing workspace with polygot-parser",
+            cancellable: false,
+          },
+          async () => {
+            const result = await parseCurrentWorkspace();
+            await vscode.commands.executeCommand("metacall.refreshParserDiagnostics");
+            const document = await vscode.workspace.openTextDocument(
+              vscode.Uri.file(result.outputPath)
+            );
+            await vscode.window.showTextDocument(document, { preview: false });
+            vscode.window.showInformationMessage(
+              `Multi-language parse complete using ${result.executablePath}`
+            );
+          }
+        );
+      } catch (error) {
+        const message =
+          error instanceof Error
+            ? error.message
+            : "Failed to parse workspace with polygot-parser.";
+        vscode.window.showErrorMessage(
+          `${message} Configure 'metacall.polygotParserPath' or build polygot-parser in polygot-parser/build.`
+        );
+      }
+    }
+  );
+
+  const showParserSymbolsCommand = vscode.commands.registerCommand(
+    "metacall.showParserSymbols",
+    async () => {
+      const folder = vscode.workspace.workspaceFolders?.[0];
+      if (!folder) {
+        vscode.window.showErrorMessage("Please open a workspace folder first.");
+        return;
+      }
+
+      const symbols = await getParserSymbols(folder.uri.fsPath);
+      if (symbols.length === 0) {
+        vscode.window.showWarningMessage(
+          "No parser symbols found. Run 'MetaCall: Parse Workspace (PoC)' first."
+        );
+        return;
+      }
+
+      const selected = await vscode.window.showQuickPick(symbols, {
+        title: `MetaCall parser symbols (${symbols.length})`,
+        placeHolder: "Select a symbol to insert",
+      });
+
+      if (!selected) {
+        return;
+      }
+
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) {
+        return;
+      }
+
+      await editor.edit((editBuilder) => {
+        editBuilder.insert(editor.selection.active, selected);
+      });
+    }
+  );
+
   context.subscriptions.push(
     checkInstallCommand,
     helpCommand,
@@ -232,6 +305,8 @@ export const registerCommands = (context: vscode.ExtensionContext) => {
     inspectCommand,
     openTwitterCommand,
     openLinkedInCommand,
-    deleteCommand
+    deleteCommand,
+    parseWorkspaceCommand,
+    showParserSymbolsCommand
   );
 };

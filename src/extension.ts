@@ -3,6 +3,10 @@ import { extVars } from "./statics/extension.variables";
 import { registerTrees } from "./registeration/register.tree.views";
 import { registerWebViews } from "./registeration/register.web.views";
 import { registerCommands } from "./registeration/register.commands";
+import {
+  registerParserDiagnostics,
+  registerParserIntelliSense,
+} from "./services/parser.intellisense.service";
 
 export async function activate(context: vscode.ExtensionContext) {
   // checking cli installation
@@ -19,6 +23,12 @@ export async function activate(context: vscode.ExtensionContext) {
 
   // registering all web views
   registerWebViews(context);
+
+  // registering parser-backed IntelliSense provider
+  registerParserIntelliSense(context);
+
+  // registering parser-backed diagnostics
+  registerParserDiagnostics(context);
 }
 
 export function deactivate() {

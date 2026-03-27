@@ -71,6 +71,16 @@
         "title": "Deploy with Repo URL"
       },
       {
+        "command": "metacall.parseWorkspace",
+        "category": "MetaCall Commands",
+        "title": "Parse Workspace (PoC)"
+      },
+      {
+        "command": "metacall.showParserSymbols",
+        "category": "MetaCall Commands",
+        "title": "Show Parser Symbols (PoC)"
+      },
+      {
         "command": "metacall.reportIssue",
         "category": "MetaCall",
         "title": "Report Issue"
@@ -146,6 +156,16 @@
           "visibility": "visible"
         }
       ]
+    },
+    "configuration": {
+      "title": "MetaCall",
+      "properties": {
+        "metacall.polygotParserPath": {
+          "type": "string",
+          "default": "",
+          "description": "Absolute path to the polygot-parser executable. Leave empty to auto-detect at ./polygot-parser/build/polygot_parser or from PATH."
+        }
+      }
     }
   },
   "scripts": {
